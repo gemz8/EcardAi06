@@ -20,13 +20,30 @@ input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px soli
 textarea{min-height:64px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{background:#26315c;text-align:left}
 .grid button.on{background:#6d28d9;outline:2px solid #f5c542}
-.swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sw{border-radius:12px;cursor:pointer;border:2px solid transparent;background:#0d1530;overflow:hidden}.sw i{display:block;height:44px}.sw span{display:block;padding:7px 9px;font-size:13px;font-weight:700}.sw small{display:block;padding:0 9px 8px;color:#b9c4e8;font-size:11px}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sw{border-radius:12px;cursor:pointer;border:2px solid transparent;background:#0d1530;overflow:hidden}.sw i{display:block;height:64px;position:relative;background-size:cover}
+.sw i::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:18px 18px}
+.sw i::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 22% 38%,#fff 0 4px,rgba(255,255,255,.35) 5px,transparent 9px),radial-gradient(circle at 78% 66%,#fff 0 3px,rgba(255,255,255,.35) 4px,transparent 8px)}.sw span{display:block;padding:7px 9px;font-size:13px;font-weight:700}.sw small{display:block;padding:0 9px 8px;color:#b9c4e8;font-size:11px}
 .sw.on{border-color:#f5c542}
 .stage{display:flex;flex-direction:column;align-items:center;gap:14px}
 .post{position:relative;overflow:hidden;border-radius:22px;width:min(92vw,620px);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5);container-type:inline-size;--fit:1;--scale:1;--hfs:1;--ofs:1;--dfs:1;--logosize:1;
-background:linear-gradient(145deg,var(--c1),var(--c2));isolation:isolate}
+background:
+radial-gradient(ellipse 75% 55% at 8% 0%,var(--ac) 0%,transparent 62%),
+radial-gradient(ellipse 80% 60% at 100% 100%,var(--c2) 0%,transparent 65%),
+linear-gradient(150deg,var(--ac) -10%,var(--c1) 42%,var(--c1) 62%,var(--c2) 115%);isolation:isolate}
 .post.round{border-radius:50%}
-.post .gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px;z-index:0}
+.post .gridbg{position:absolute;inset:-40px;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:34px 34px;z-index:0;animation:gridmove 9s linear infinite}
+@keyframes gridmove{from{background-position:0 0,0 0}to{background-position:34px 34px,34px 34px}}
+.tpldots{position:absolute;inset:0;z-index:1;pointer-events:none;background:
+radial-gradient(circle at 18% 16%,#fff 0 5px,rgba(255,255,255,.4) 6px,transparent 13px),
+radial-gradient(circle at 82% 72%,#fff 0 4px,rgba(255,255,255,.4) 5px,transparent 11px);animation:dotglow 4s ease-in-out infinite}
+@keyframes dotglow{0%,100%{opacity:.65}50%{opacity:1}}
+.goldlines{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.goldlines i{position:absolute;left:-25%;width:150%;height:3px;border-radius:999px;transform:rotate(-32deg);
+background:linear-gradient(90deg,transparent,#b8860b 25%,#ffd700 45%,#fff8dc 55%,#ffd700 65%,transparent);
+filter:drop-shadow(0 0 8px rgba(255,215,0,.9));animation:goldfly 8s ease-in-out infinite}
+.goldlines i:nth-child(1){top:72%}.goldlines i:nth-child(2){top:86%;animation-delay:-3s;opacity:.75}
+.goldlines i:nth-child(3){top:97%;height:2px;animation-delay:-5s;opacity:.6}
+@keyframes goldfly{0%,100%{transform:rotate(-32deg) translateX(-4%)}50%{transform:rotate(-32deg) translateX(4%)}}
 .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;z-index:0;animation:float 7s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
 .sweep{position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);animation:sweep 4.5s linear infinite;z-index:1;pointer-events:none}
@@ -128,7 +145,7 @@ function postHTML(clickable){
  const btn=(href,icon,text)=>href?`<a ${clickable?`href="${esc(href)}" target="_blank"`:""}><i class="${icon}"></i> ${text}</a>`:"";
  const social=SOCIALS.filter(x=>d.links[x[0]]).map(x=>`<a ${clickable?`href="${esc(d.links[x[0]])}" target="_blank"`:""} style="background:${x[3]}" title="${x[1]}"><i class="${x[2]}"></i></a>`).join("");
  return `<div class="post ${d.shape==="round"?"round":""}" id="post" data-fit="${fit}" style="--ac:${d.accent};--c1:${d.c1};--c2:${d.c2};--fit:${fit};--scale:${d.contentScale||1};--hfs:${d.headlineSize||1};--ofs:${d.offerSize||1};--dfs:${d.descSize||1};--logosize:${d.logoSize||1};--btnbg:${d.buttonStyle==="color"?(d.buttonColor||d.accent):d.buttonStyle==="none"?"transparent":"rgba(255,255,255,.94)"};--btnfg:${d.buttonStyle==="white"?"#17204a":"#fff"};--btnbd:${d.buttonStyle==="none"?"rgba(255,255,255,.85)":"transparent"};--offerbg:${d.offerStyle==="none"?"transparent":(d.offerColor||d.accent)};--offerbd:${d.offerStyle==="none"?"rgba(255,255,255,.85)":"transparent"};aspect-ratio:${s[2]}/${s[3]};${ratio>1.4?"width:min(94vw,860px)":""}">
- <div class="gridbg"></div>${effectHTML()}
+ <div class="gridbg"></div><div class="tpldots"></div><div class="goldlines"><i></i><i></i><i></i></div>${effectHTML()}
  ${d.photo&&d.photoMode==="background"?`<img src="${esc(d.photo)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;z-index:0">`:""}
  <div class="in">
   <div class="logorow ${d.logoPos||"center"}"><div class="logo ${d.logoShape||"rounded"}">${d.logo?`<img src="${esc(d.logo)}" crossorigin="anonymous">`:esc(initials())}</div></div>
@@ -169,7 +186,7 @@ function build(){
  <div class="wrap"><div class="panel">
  <h3>1. Post shape / platform</h3><div class="grid">
  ${SHAPES.map(s=>`<button class="${d.shape===s[0]?"on":""}" onclick="setShape('${s[0]}')">${s[1]}<br><small>${s[2]}×${s[3]}</small></button>`).join("")}</div>
- <h3>2. AI style templates + 3 colours (like E-Card)</h3><div class="swatches">
+ <h3>2. AI style templates (moving lines on every template)</h3><div class="swatches">
  ${THEMES.map(t=>`<div class="sw ${d.theme===t[0]?"on":""}" onclick="setTheme('${t[0]}')"><i style="background:linear-gradient(135deg,${t[3]},${t[4]})"></i><span>${t[1]}</span><small>${t[5]||""}</small></div>`).join("")}</div>
  <p class="note">Select one template, then change its 3 visible colours:</p>
  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
